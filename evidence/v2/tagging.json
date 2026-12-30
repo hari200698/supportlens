@@ -1,0 +1,146 @@
+{
+  "seed": 271828,
+  "development": 200,
+  "holdout": 300,
+  "rejected": 0,
+  "model": [
+    "gemini-3.5-flash-lite"
+  ],
+  "prompt": [
+    "v2-b53abec81dbc"
+  ],
+  "type_scored": 209,
+  "type_excluded": 91,
+  "agreement": 0.85646,
+  "wilson95": [
+    0.80248,
+    0.89757
+  ],
+  "baseline": "bug",
+  "baseline_agreement": 0.53589,
+  "confusion_actual_by_predicted": {
+    "bug": {
+      "bug": 105,
+      "feature_request": 3,
+      "task": 4,
+      "failing_test": 0
+    },
+    "feature_request": {
+      "bug": 0,
+      "feature_request": 37,
+      "task": 7,
+      "failing_test": 0
+    },
+    "task": {
+      "bug": 5,
+      "feature_request": 11,
+      "task": 33,
+      "failing_test": 0
+    },
+    "failing_test": {
+      "bug": 0,
+      "feature_request": 0,
+      "task": 0,
+      "failing_test": 4
+    }
+  },
+  "per_type_f1": {
+    "bug": 0.94595,
+    "feature_request": 0.77895,
+    "task": 0.70968,
+    "failing_test": 1.0
+  },
+  "macro_f1": 0.85864,
+  "component_scored": 205,
+  "component_excluded": 95,
+  "components": {
+    "python": {
+      "support": 106,
+      "predicted": 105,
+      "precision": 0.95238,
+      "recall": 0.9434
+    },
+    "java": {
+      "support": 84,
+      "predicted": 82,
+      "precision": 0.85366,
+      "recall": 0.83333
+    },
+    "go": {
+      "support": 19,
+      "predicted": 20,
+      "precision": 0.85,
+      "recall": 0.89474
+    },
+    "io": {
+      "support": 66,
+      "predicted": 110,
+      "precision": 0.59091,
+      "recall": 0.98485
+    }
+  },
+  "mismatch_review_queue": [
+    {
+      "number": 26278,
+      "reported": "bug",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 26293,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 38554,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 39001,
+      "reported": "bug",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 26402,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 38557,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 26460,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 36637,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 26144,
+      "reported": "bug",
+      "predicted": "task"
+    },
+    {
+      "number": 22964,
+      "reported": "feature_request",
+      "predicted": "task"
+    }
+  ],
+  "content_audit": {
+    "unchanged": 300,
+    "changed": 0,
+    "unknown": 0
+  },
+  "paired_type_results": {
+    "both_correct": 177,
+    "only_v1": 3,
+    "only_v2": 2,
+    "both_wrong": 27
+  },
+  "design": "Same 300 IDs and original labels, refetched text. Previous mismatches reviewed."
+}
