@@ -1,0 +1,109 @@
+import json
+import unittest
+from datetime import datetime,timezone
+from unittest.mock import Mock,patch
+
+import evaluate
+import issues
+from issue_store import allowance
+import tagging
+
+
+def issue(n=1):
+    return dict(number=n,title="[Bug]: Runner fails",body="- [x] Component: Python SDK\nOops",
+                state="open",created_at="2026-01-01T00:00:00Z",updated_at="2026-01-02T00:00:00Z",
+                labels=[{"name":"sdk-py"}],user={"type":"User","login":"user"})
+
+
+def reply(code=200,kind="bug"):
+    out=dict(problem_type=kind,components=["python"],error_text="Oops")
+    response=Mock(status_code=code)
+    response.json.return_value={"candidates":[{"content":{"parts":[{"text":json.dumps(out)}]}}],
+                                "usageMetadata":{"promptTokenCount":110,"totalTokenCount":130}}
+    return response
+
+
+class Issues(unittest.TestCase):
+    def setUp(self):
+        self.session=Mock()
+        self.session.post.return_value=reply()
+        self.client=tagging.Predictor("unused",10,self.session)
+        self.addCleanup(setattr,tagging,"CLIENT",tagging.CLIENT)
+        tagging.CLIENT=self.client
+
+    def test_filtered_and_overlap(self):
+        def get(url,params):
+            if not params:
+                return issue(4)
+            self.assertTrue(params["since"].startswith("2026-01-01T23"))
+            return [issue(),dict(issue(2),pull_request={}),dict(issue(3),user={"type":"Bot"}),issue()]
+        self.assertEqual(set(issues.fetch(datetime(2026,1,2,tzinfo=timezone.utc),[4],get)),{1,4})
+
+    def test_pagination(self):
+        def get(url,p):
+            return [issue(99*(p["page"]-1)+i+1) for i in range(100)]
+        self.assertEqual(len(issues.fetch(None,[],get)),500)
+
+    def test_removed_answers(self):
+        row,text=tagging.prepare(issue())
+        self.assertEqual(row["reporter_type"],"bug")
+        self.assertEqual(json.loads(text),{"title":"Runner fails","body":"Oops"})
+        self.assertNotIn("email@example.com",tagging.redact("email@example.com"))
+
+    def test_invalid_component(self):
+        with self.assertRaises(ValueError):
+            tagging.validate(dict(problem_type="bug",components=["invalid"],error_text=""),"{}")
+
+    def test_error_must_be_exact(self):
+        result=tagging.validate(dict(problem_type="bug",components=[],error_text="wrong"),'{"body":"Oops"}')
+        self.assertEqual(result["error_text"],"")
+
+    @patch("tagging.time.sleep")
+    def test_retry(self,sleep):
+        self.session.post.side_effect=[reply(429),reply(kind="bad"),reply()]
+        self.assertEqual(tagging.classify(issue(),{})["outcome"],"tagged")
+        self.assertEqual((self.client.calls,self.client.metered),(3,2))
+
+    def test_auth_circuit(self):
+        self.session.post.return_value=reply(403)
+        for i in range(5):
+            self.assertEqual(tagging.classify(issue(i),{})["outcome"],"rejected")
+        self.assertEqual(self.client.calls,1)
+        self.assertEqual(self.client.fatal,"configuration")
+
+    def test_contract(self):
+        self.assertEqual(tagging.classify(dict(issue(),title=None),{})["reason"],"contract")
+        self.assertEqual(self.client.calls,0)
+
+    def test_beam_replay(self):
+        first=issues.transform({1:issue()},{})[0]
+        updated=dict(issue(),state="closed",updated_at="2026-01-04T00:00:00Z")
+        second=issues.transform({1:updated},{1:first})[0]
+        self.assertEqual((second["state"],second["outcome"],self.client.calls),("closed","reused",1))
+        self.assertEqual(tagging.classify(dict(updated,body="changed"),{1:first})["outcome"],"tagged")
+        self.assertEqual(tagging.classify(updated,{1:dict(first,prompt_version="old")})["outcome"],"tagged")
+
+    def test_counts_alone_insufficient(self):
+        with self.assertRaises(ValueError):
+            issues.reconcile({1:{},2:{}},[{"number":1,"outcome":"tagged"}]*2)
+
+    def test_budget(self):
+        self.assertEqual(allowance(True,500,0,0),650)
+        for used,runs in [(1950,2),(100,8)]:
+            with self.assertRaises(RuntimeError):
+                allowance(False,100,used,runs)
+
+    def test_score(self):
+        rows=[dict(number=n,reporter_type="bug",problem_type="bug",components=["python"],
+                   labels=["sdk-py"],model="fake",prompt_version="test",outcome="tagged") for n in range(500)]
+        dev,test=evaluate.split(rows)
+        self.assertFalse({r["number"] for r in dev}&{r["number"] for r in test})
+        test[0]["problem_type"]="task"
+        test[1]["reporter_type"]=None
+        test[2]["labels"]=[]
+        result=evaluate.score(rows[::-1])
+        self.assertEqual(result["type_scored"],299)
+        self.assertEqual(result["component_scored"],299)
+        self.assertEqual(result["confusion_actual_by_predicted"]["bug"]["task"],1)
+        self.assertEqual(result["baseline_agreement"],1)
+        self.assertEqual(result["components"]["python"]["recall"],1)
