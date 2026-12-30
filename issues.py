@@ -116,6 +116,13 @@ def main():
     old=store.cache(list(items))
     limit=store.reserve(run,started,len(items),since is None)
     client=tagging.CLIENT=tagging.Predictor(store.project,limit)
+    if mode=="smoke":
+        message=client.probe()
+        if client.fatal:
+            print("Vertex preflight failed before classification:",client.fatal,flush=True)
+            store.probe_failure(run,client.fatal,message)
+            raise RuntimeError("Check supportlens.issue_runs.probe_error in BigQuery")
+        print("Vertex preflight passed",flush=True)
     rows=transform(items,old)
     counts=reconcile(items,rows)
     ok=publishable(len(items),counts["rejected"],client.fatal)

@@ -70,6 +70,12 @@ class Store:
     def smoke_passed(self):
         return self.query("SELECT COUNT(*) AS n FROM issue_runs WHERE status='smoke_passed'")[0]["n"]>0
 
+    def probe_failure(self,run,reason,message):
+        self.query("ALTER TABLE issue_runs ADD COLUMN IF NOT EXISTS probe_error STRING")
+        self.query("""UPDATE issue_runs SET status='probe_failed',calls=1,
+            finished_at=CURRENT_TIMESTAMP(),probe_error=@detail WHERE run_id=@run""",
+            detail=reason+" "+message,run=run)
+
     def smoke(self,run,counts,client,ok):
         self.query("""UPDATE issue_runs SET status=@status,finished_at=CURRENT_TIMESTAMP(),
                    tagged=@tagged,reused=@reused,rejected=@rejected,calls=@calls,

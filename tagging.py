@@ -86,6 +86,14 @@ def http_reason(response):
     code=f"http_{response.status_code}"
     try:
         error=response.json()["error"]
+        message=str(error.get("message","")).lower()
+        for token,label in (("billing","billing"),("aiplatform.endpoints.predict","predict_permission"),
+                            ("serviceusage.services.use","service_usage"),("organization","org_policy"),
+                            ("has not been used","api_disabled"),("not enabled","not_enabled"),
+                            ("allowlist","allowlist"),("terms of service","terms"),("location","location"),
+                            ("access to model","model_access"),("consumer","consumer")):
+            if token in message:
+                code+="_"+label
         for value in [error.get("status")]+[d.get("reason") for d in error.get("details",[])]:
             if isinstance(value,str) and re.fullmatch("[A-Z][A-Z_0-9]{1,55}",value):
                 code+="_"+value
@@ -112,6 +120,32 @@ class Predictor:
         self.fatal=None
         self.bad_requests=0
         self.lock=Lock()
+        self.serial=Lock()
+
+    def probe(self):
+        """One fixed-input request, no retries and no GitHub data."""
+        if self.calls or self.limit<1:
+            raise RuntimeError("probe requires a fresh reservation")
+        self.calls+=1
+        response=self.session.post(self.url,json={
+            "contents":[{"role":"user","parts":[{"text":"Reply OK."}]}],
+            "generationConfig":{"maxOutputTokens":32}},timeout=(5,40),allow_redirects=False)
+        if response.status_code!=200:
+            self.fatal=http_reason(response)
+            try:
+                message=str(response.json()["error"]["message"])[:1200]
+            except (KeyError,TypeError,ValueError):
+                message="No structured error message"
+            return redact(message)
+        self.record_usage(response.json())
+        return None
+
+    def record_usage(self,result):
+        usage=result.get("usageMetadata",{})
+        if "totalTokenCount" in usage and "promptTokenCount" in usage:
+            self.inputs+=usage["promptTokenCount"]
+            self.outputs+=max(0,usage["totalTokenCount"]-usage["promptTokenCount"])
+            self.metered+=1
 
     def predict(self,text):
         request={"contents":[{"role":"user","parts":[{"text":PROMPT+"\n"+text}]}],
@@ -137,11 +171,7 @@ class Predictor:
                     raise requests.RequestException()
                 self.bad_requests=0
                 result=response.json()
-                usage=result.get("usageMetadata",{})
-                if "totalTokenCount" in usage and "promptTokenCount" in usage:
-                    self.inputs+=usage["promptTokenCount"]
-                    self.outputs+=max(0,usage["totalTokenCount"]-usage["promptTokenCount"])
-                    self.metered+=1
+                self.record_usage(result)
                 parts=result["candidates"][0]["content"]["parts"]
                 return validate(json.loads("".join(p["text"] for p in parts if not p.get("thought"))),text)
             except RequestRejected:
@@ -158,6 +188,12 @@ CLIENT=None
 
 def classify(issue,old,client=None):
     client=client or CLIENT
+    # Prism can schedule multiple threads even with one DirectRunner worker.
+    with client.serial:
+        return classify_serial(issue,old,client)
+
+
+def classify_serial(issue,old,client):
     number=issue["number"]
     before=client.calls
     try:

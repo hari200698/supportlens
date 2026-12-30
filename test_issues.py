@@ -71,6 +71,29 @@ class Issues(unittest.TestCase):
         self.assertEqual(self.client.calls,1)
         self.assertEqual(self.client.fatal,"http_403")
 
+    def test_probe_denied(self):
+        r=reply(403)
+        r.json.return_value={"error":{"status":"PERMISSION_DENIED","message":"Billing denied for private project"}}
+        self.session.post.return_value=r
+        self.assertIn("private project",self.client.probe())
+        self.assertEqual(self.client.fatal,"http_403_billing_PERMISSION_DENIED")
+        self.assertEqual(self.client.calls,1)
+        with self.assertRaises(RuntimeError):
+            self.client.probe()
+
+    def test_parallel_denial(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import time
+        def denied(*args,**kwargs):
+            time.sleep(.03)
+            return reply(403)
+        self.session.post.side_effect=denied
+        with ThreadPoolExecutor(4) as workers:
+            rows=list(workers.map(lambda n:tagging.classify(issue(n),{}),range(20)))
+        self.assertEqual(self.client.calls,1)
+        self.assertEqual(sum(r["attempts"] for r in rows),1)
+        self.assertEqual(sum(r["reason"]=="circuit_open" for r in rows),19)
+
     def test_thirteenth_request_rejected(self):
         self.client.limit=60
         bad=reply(400)
