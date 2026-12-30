@@ -7,7 +7,7 @@ on:
       mode:
         type: choice
         description: "Smoke tests 20 issues. Publish loads the cohort or a delta."
-        options: [smoke, publish, replay]
+        options: [smoke, publish, replay, rescore]
         default: smoke
 permissions:
   contents: read

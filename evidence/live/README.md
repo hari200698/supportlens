@@ -1,4 +1,6 @@
-# Live issue evaluation · December 30, 2026
+# Archived v1 evaluation · December 30, 2026
+
+**Withdrawn for performance claims.** The original preprocessing retained priority text associated with the reporter type. The metrics below are kept for audit only. The operational counts and merge checks are unaffected.
 
 [Publication](https://github.com/hari200698/supportlens/actions/runs/52813121104) and [replay](https://github.com/hari200698/supportlens/actions/runs/52814623020) produced byte-identical [evaluation](tagging.json) and [run ledger](issue_runs.json) files. The replay executed the same BigQuery merge twice, checked row counts, uniqueness and selected fields, then rolled back. It did not call Gemini again.
 

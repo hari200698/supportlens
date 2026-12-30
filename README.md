@@ -15,7 +15,7 @@
 
 The [issue pipeline](ISSUES.md) uses Apache Beam on GitHub Actions, Gemini 3.5 Flash-Lite on Vertex AI and a transactional BigQuery merge. The [first live batch](evidence/live/issue_runs.json) processed 500 public Apache Beam issues in 431 seconds with zero rejects. Replaying the merge twice in a rolled-back transaction passed the integrity checks.
 
-On the frozen holdout, Gemini matched **180 of 209** identifiable reporter types (86.1%). Always picking the most common development label matched 53.6%. The other 91 holdout issues had no recognized reporter type. The biggest disagreement was between tasks and feature requests. [Evaluation and limitations](evidence/live/README.md)
+**Evaluation correction.** The original form priority lines disclosed issue types. The v1 agreement score is withdrawn. The v2 workflow strips those lines, failure fields and legacy component hints and re-evaluates the original holdout against frozen references. [Method and limitations](ISSUES.md)
 
 ## Architecture
 

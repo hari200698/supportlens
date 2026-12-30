@@ -5,7 +5,7 @@ import json
 import random
 import re
 
-from tagging import TYPES,COMPONENTS
+from tagging import TYPES,COMPONENTS,VERSION
 
 
 def components(labels):
@@ -74,8 +74,9 @@ def score(rows):
 
 
 def report(store):
-    result=score(store.query("SELECT * FROM issue_cohort"))
-    runs=store.query("""SELECT started_at,status,fetched,tagged,reused,rejected,calls,
+    saved=store.query("SELECT report FROM issue_evaluations WHERE version=@v",v=VERSION)
+    result=json.loads(saved[0]["report"]) if saved else {"status":"pending","version":VERSION}
+    runs=store.query("""SELECT started_at,run_mode,status,fetched,tagged,reused,rejected,calls,
         input_tokens,output_tokens,metered_calls,estimated_usd,reserved_calls,
         TIMESTAMP_DIFF(finished_at,started_at,SECOND) AS seconds FROM issue_runs
         ORDER BY started_at DESC LIMIT 30""")
@@ -93,8 +94,14 @@ def report(store):
         summary.append("| "+" | ".join(str(v) for v in [r["started_at"],r["status"],r["fetched"],
             r["tagged"],r["reused"],r["rejected"],percent,r["calls"],r["metered_calls"],
             r["estimated_usd"],r["seconds"]])+" |")
-    summary.extend(["","## Frozen holdout",f"Type agreement {result['agreement']} across {result['type_scored']} scored issues. "
-        f"Majority baseline {result['baseline_agreement']}. See tagging.json for exclusions and uncertainty."])
+    days=len({r["started_at"].date() for r in runs if r["run_mode"]=="daily" and r["status"]=="success"})
+    summary.extend(["",f"Successful scheduled days recorded in UTC: {days}","",
+                    "## Same-ID reevaluation"])
+    if saved:
+        summary.append(f"Type agreement {result['agreement']} across {result['type_scored']} scored issues. "
+                       f"Majority baseline {result['baseline_agreement']}. See tagging.json for content changes and exclusions.")
+    else:
+        summary.append("Awaiting v2 evaluation. The original score was withdrawn due to form hints.")
     (folder/"issue_operations.md").write_text("\n".join(summary),encoding="utf8")
     (folder/"issue_runs.json").write_text(json.dumps(runs,default=str,indent=2))
 

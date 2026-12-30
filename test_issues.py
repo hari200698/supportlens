@@ -130,9 +130,42 @@ class Issues(unittest.TestCase):
 
     def test_budget(self):
         self.assertEqual(allowance(True,500,0,0),650)
-        for used,runs in [(1950,2),(100,8)]:
+        for used,runs in [(3700,2),(100,20)]:
             with self.assertRaises(RuntimeError):
                 allowance(False,100,used,runs)
+        used=890+allowance(True,300,890,5)
+        for i in range(10):
+            used+=allowance(False,100,used,6+i)
+        self.assertEqual(used,3540)
+
+    def test_form_hints(self):
+        for hint in ("most feature requests","normal work","bugs"):
+            body=f"Priority: 2 ({hint})\r\n  FAILURE: flaky\nComponent: IO\nCrash on startup"
+            row,text=tagging.prepare(dict(issue(),body=body))
+            self.assertEqual(json.loads(text)["body"],"Crash on startup")
+            self.assertTrue(row["prompt_version"].startswith("v2-"))
+            self.assertNotIn(hint,self.client_payload(body))
+
+    def client_payload(self,body):
+        tagging.classify(dict(issue(),body=body),{})
+        return self.session.post.call_args.kwargs["json"]["contents"][0]["parts"][0]["text"]
+
+    def test_same_ids_original_labels_and_content_audit(self):
+        import rescore
+        cohort=[dict(number=n,reporter_type="bug",problem_type="task",labels=["python"],
+                     outcome="tagged") for n in range(500)]
+        _,test=evaluate.split(cohort)
+        items={r["number"]:issue(r["number"]) for r in test}
+        test[0]["original_hash"]=tagging.prepare(items[test[0]["number"]],_audit_v1=True)[0]["content_hash"]
+        test[1]["original_hash"]="changed"
+        rows=[dict(number=n,problem_type="bug",reporter_type="task",components=["python"],
+                   labels=[],model=tagging.MODEL,prompt_version=tagging.VERSION,outcome="tagged") for n in items]
+        result=rescore.compare(cohort,items,rows)
+        self.assertEqual(result["content_audit"],dict(unknown=298,changed=1,unchanged=1))
+        self.assertEqual(result["paired_type_results"]["only_v2"],300)
+        self.assertEqual(result["component_scored"],300)
+        with self.assertRaises(ValueError):
+            rescore.compare(cohort,items,rows[:-1])
 
     def test_gate(self):
         self.assertTrue(issues.publishable(500,50,None))

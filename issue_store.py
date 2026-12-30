@@ -7,13 +7,17 @@ from pathlib import Path
 FIELDS="""number INT64, title STRING, state STRING, created_at TIMESTAMP, updated_at TIMESTAMP,
 content_hash STRING, reporter_type STRING, labels ARRAY<STRING>, model STRING, prompt_version STRING,
 problem_type STRING, components ARRAY<STRING>, error_text STRING, truncated BOOL"""
+MAX_RUNS=20
+MAX_CALLS=3800
 DDL=f"""
+CREATE TABLE IF NOT EXISTS issue_evaluations (version STRING,run_id STRING,report STRING);
 CREATE TABLE IF NOT EXISTS issues ({FIELDS}, run_id STRING) CLUSTER BY number;
 CREATE TABLE IF NOT EXISTS issue_runs (
 run_id STRING,started_at TIMESTAMP,finished_at TIMESTAMP,status STRING,fetched INT64,
 tagged INT64,reused INT64,rejected INT64,reserved_calls INT64,calls INT64,
 input_tokens INT64,output_tokens INT64,metered_calls INT64,estimated_usd FLOAT64)
 PARTITION BY DATE(started_at);
+ALTER TABLE issue_runs ADD COLUMN IF NOT EXISTS run_mode STRING;
 CREATE TABLE IF NOT EXISTS issue_rejects (run_id STRING,number INT64,reason STRING,attempts INT64);
 CREATE TABLE IF NOT EXISTS issue_cohort (number INT64,reporter_type STRING,labels ARRAY<STRING>,
 problem_type STRING,components ARRAY<STRING>,prompt_version STRING,model STRING,outcome STRING);
@@ -21,8 +25,8 @@ problem_type STRING,components ARRAY<STRING>,prompt_version STRING,model STRING,
 
 
 def allowance(initial,n,used,runs):
-    limit=min(n*3,650 if initial else 150)
-    if runs>=8 or used+limit>2000:
+    limit=min(n*3,650 if initial else 200)
+    if runs>=MAX_RUNS or used+limit>MAX_CALLS:
         raise RuntimeError("pilot limit reached; review billing")
     return limit
 
@@ -60,11 +64,11 @@ class Store:
         return {r["number"]:r for r in self.query("""SELECT number,model,prompt_version,
             content_hash,problem_type,components,error_text FROM issues WHERE number IN UNNEST(@ids)""",ids=ids)}
 
-    def reserve(self,run,started,n,initial):
+    def reserve(self,run,started,n,initial,mode):
         usage=self.query("SELECT COUNT(*) AS runs,IFNULL(SUM(reserved_calls),0) AS used FROM issue_runs")[0]
         limit=allowance(initial,n,**usage)
-        self.query("""INSERT INTO issue_runs(run_id,started_at,status,fetched,reserved_calls)
-                    VALUES(@run,@started,'reserved',@n,@limit)""",run=run,started=started,n=n,limit=limit)
+        self.query("""INSERT INTO issue_runs(run_id,started_at,status,fetched,reserved_calls,run_mode)
+                    VALUES(@run,@started,'reserved',@n,@limit,@mode)""",run=run,started=started,n=n,limit=limit,mode=mode)
         return limit
 
     def smoke_passed(self):

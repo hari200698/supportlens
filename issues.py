@@ -93,11 +93,13 @@ def main():
     from issue_store import Store
     from evaluate import report
     mode=os.environ.get("ISSUE_MODE","smoke")
-    if mode not in {"smoke","publish","daily","replay"}:
+    if mode not in {"smoke","publish","daily","replay","rescore"}:
         raise ValueError("unknown mode")
     store=Store(os.environ["GCP_PROJECT"])
-    if mode=="daily" and store.query("SELECT COUNT(*) AS n FROM issue_runs")[0]["n"]>=8:
-        print("Pilot ended. No further model calls.")
+    if mode=="rescore":
+        from rescore import rescore
+        rescore(store)
+        report(store)
         return
     if mode=="replay":
         store.replay()
@@ -114,7 +116,7 @@ def main():
         raise RuntimeError("first run the 20-issue smoke test")
     items=fetch(since,retry,target=20 if mode=="smoke" else 500)
     old=store.cache(list(items))
-    limit=store.reserve(run,started,len(items),since is None)
+    limit=store.reserve(run,started,len(items),since is None,mode)
     client=tagging.CLIENT=tagging.Predictor(store.project,limit)
     if mode=="smoke":
         message=client.probe()
