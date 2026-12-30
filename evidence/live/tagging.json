@@ -1,0 +1,134 @@
+{
+  "seed": 271828,
+  "development": 200,
+  "holdout": 300,
+  "rejected": 0,
+  "model": [
+    "gemini-3.5-flash-lite"
+  ],
+  "prompt": [
+    "v1-b53abec81dbc"
+  ],
+  "type_scored": 209,
+  "type_excluded": 91,
+  "agreement": 0.86124,
+  "wilson95": [
+    0.80783,
+    0.90162
+  ],
+  "baseline": "bug",
+  "baseline_agreement": 0.53589,
+  "confusion_actual_by_predicted": {
+    "bug": {
+      "bug": 104,
+      "feature_request": 2,
+      "task": 6,
+      "failing_test": 0
+    },
+    "feature_request": {
+      "bug": 0,
+      "feature_request": 40,
+      "task": 4,
+      "failing_test": 0
+    },
+    "task": {
+      "bug": 4,
+      "feature_request": 13,
+      "task": 32,
+      "failing_test": 0
+    },
+    "failing_test": {
+      "bug": 0,
+      "feature_request": 0,
+      "task": 0,
+      "failing_test": 4
+    }
+  },
+  "per_type_f1": {
+    "bug": 0.94545,
+    "feature_request": 0.80808,
+    "task": 0.7033,
+    "failing_test": 1.0
+  },
+  "macro_f1": 0.86421,
+  "component_scored": 205,
+  "component_excluded": 95,
+  "components": {
+    "python": {
+      "support": 106,
+      "predicted": 108,
+      "precision": 0.93519,
+      "recall": 0.95283
+    },
+    "java": {
+      "support": 84,
+      "predicted": 85,
+      "precision": 0.84706,
+      "recall": 0.85714
+    },
+    "go": {
+      "support": 19,
+      "predicted": 19,
+      "precision": 0.89474,
+      "recall": 0.89474
+    },
+    "io": {
+      "support": 66,
+      "predicted": 105,
+      "precision": 0.60952,
+      "recall": 0.9697
+    }
+  },
+  "mismatch_review_queue": [
+    {
+      "number": 26278,
+      "reported": "bug",
+      "predicted": "task"
+    },
+    {
+      "number": 26293,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 38554,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 39001,
+      "reported": "bug",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 26402,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 38557,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 26460,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 36637,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 24334,
+      "reported": "task",
+      "predicted": "feature_request"
+    },
+    {
+      "number": 26144,
+      "reported": "bug",
+      "predicted": "task"
+    }
+  ]
+}

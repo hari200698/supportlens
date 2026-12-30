@@ -14,7 +14,7 @@ This branch of SupportLens uses Apache Beam DirectRunner on a GitHub Actions run
 
 The versioned prompt is fixed before the first full pass. A fixed seed splits sorted IDs into 200 development and 300 holdout rows. The majority baseline uses the development partition only. The cohort stores initial predictions and metadata separately so subsequent label edits cannot change the score. Type agreement uses recognized reporter prefixes. Component precision and recall use issues with at least one mapped component label. Missing labels are imperfect negatives. Report denominators, exclusions, confusion matrix, supported-class macro F1 and Wilson interval. The interval assumes independent samples. Related issues can violate this assumption. The 500 most recently updated issues are not a random historical sample.
 
-Review up to ten mismatch IDs from tagging.json on GitHub before publishing conclusions. Do not tune against this holdout. If the prompt changes, evaluate on a fresh disjoint sample. No human-verified accuracy is claimed.
+The [ten-case review](evidence/live/README.md) documents the most common confusion and a legacy form limitation. Do not tune against this holdout. If the prompt changes, evaluate on a fresh disjoint sample. No human-verified accuracy is claimed.
 
 ## Operator guide
 

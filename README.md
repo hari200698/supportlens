@@ -13,7 +13,9 @@
 
 ## GitHub issue classification pilot
 
-The [issue pipeline](ISSUES.md) tracks changes in apache/beam, removes issue-form hints, classifies issues through Vertex AI and reconciles a BigQuery merge. The daily workflow is opt-in. The [local contract test](evidence/issue_contract.json) used 100 public records, filtered 86 pull requests and reused all 14 cached issue predictions on replay. The test used a model stub. Live model agreement and cloud execution remain unverified.
+The [issue pipeline](ISSUES.md) uses Apache Beam on GitHub Actions, Gemini 3.5 Flash-Lite on Vertex AI and a transactional BigQuery merge. The [first live batch](evidence/live/issue_runs.json) processed 500 public Apache Beam issues in 431 seconds with zero rejects. Replaying the merge twice in a rolled-back transaction passed the integrity checks.
+
+On the frozen holdout, Gemini matched **180 of 209** identifiable reporter types (86.1%). Always picking the most common development label matched 53.6%. The other 91 holdout issues had no recognized reporter type. The biggest disagreement was between tasks and feature requests. [Evaluation and limitations](evidence/live/README.md)
 
 ## Architecture
 
