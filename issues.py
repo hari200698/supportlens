@@ -119,8 +119,17 @@ def main():
     rows=transform(items,old)
     counts=reconcile(items,rows)
     ok=publishable(len(items),counts["rejected"],client.fatal)
+    rejects=[{k:r[k] for k in ("number","attempts","reason")} for r in rows if r["outcome"]=="rejected"]
+    print("Reject diagnostics",rejects[:15],flush=True)
+    Path("evidence").mkdir(exist_ok=True)
+    Path("evidence/issue_diagnostics.json").write_text(json.dumps(dict(run=run,mode=mode,
+        calls=client.calls,fatal=client.fatal,rejects=rejects,**counts),indent=2))
     if mode=="smoke":
         store.smoke(run,counts,client,ok)
+        Path("evidence/issue_operations.md").write_text(
+            f"## Smoke test {run}\n\nPassed: {ok}. Calls: {client.calls}. "
+            f"Tagged: {counts['tagged']}. Reused: {counts['reused']}. Rejected: {counts['rejected']}.\n"
+            + "".join(f"\n- Issue {r['number']}: {r['reason']} ({r['attempts']} attempts)" for r in rejects))
         print(dict(mode=mode,ok=ok,calls=client.calls,**counts))
         if not ok:
             raise RuntimeError(client.fatal or "smoke rejection rate")

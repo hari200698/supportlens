@@ -27,4 +27,5 @@ verified-*.json
 gha-creds-*.json
 evidence/tagging.json
 evidence/issue_operations.md
+evidence/issue_diagnostics.json
 evidence/issue_runs.json

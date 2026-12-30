@@ -81,6 +81,23 @@ def validate(out,text):
     return dict(problem_type=out["problem_type"],components=sorted(tags),error_text=error)
 
 
+def http_reason(response):
+    # Do not publish provider messages, which can echo private input.
+    code=f"http_{response.status_code}"
+    try:
+        error=response.json()["error"]
+        for value in [error.get("status")]+[d.get("reason") for d in error.get("details",[])]:
+            if isinstance(value,str) and re.fullmatch("[A-Z][A-Z_0-9]{1,55}",value):
+                code+="_"+value
+    except (AttributeError,KeyError,TypeError,ValueError):
+        pass
+    return code[:150]
+
+
+class RequestRejected(ValueError):
+    pass
+
+
 class Predictor:
     def __init__(self,project,limit,session=None):
         if session is None:
@@ -93,6 +110,7 @@ class Predictor:
         self.limit=limit
         self.calls=self.inputs=self.outputs=self.metered=0
         self.fatal=None
+        self.bad_requests=0
         self.lock=Lock()
 
     def predict(self,text):
@@ -108,10 +126,16 @@ class Predictor:
             try:
                 response=self.session.post(self.url,json=request,timeout=(5,40),allow_redirects=False)
                 if response.status_code in (400,401,403,404):
-                    self.fatal="configuration"
-                    raise ValueError(self.fatal)
+                    reason=http_reason(response)
+                    self.bad_requests+=1
+                    if response.status_code!=400 or self.bad_requests>=3:
+                        self.fatal=reason
+                    raise RequestRejected(reason)
                 if response.status_code!=200:
+                    if attempt==3:
+                        raise RequestRejected(http_reason(response))
                     raise requests.RequestException()
+                self.bad_requests=0
                 result=response.json()
                 usage=result.get("usageMetadata",{})
                 if "totalTokenCount" in usage and "promptTokenCount" in usage:
@@ -120,6 +144,8 @@ class Predictor:
                     self.metered+=1
                 parts=result["candidates"][0]["content"]["parts"]
                 return validate(json.loads("".join(p["text"] for p in parts if not p.get("thought"))),text)
+            except RequestRejected:
+                raise
             except (requests.RequestException,KeyError,IndexError,TypeError,ValueError):
                 if self.fatal or attempt==3:
                     raise ValueError(self.fatal or "prediction") from None
@@ -144,4 +170,5 @@ def classify(issue,old,client=None):
     try:
         return dict(row,outcome="tagged",**client.predict(text))
     except ValueError as exc:
-        return {"number":number,"outcome":"rejected","reason":str(exc),"attempts":client.calls-before}
+        attempts=client.calls-before
+        return {"number":number,"outcome":"rejected","reason":str(exc) if attempts else "circuit_open","attempts":attempts}

@@ -69,7 +69,25 @@ class Issues(unittest.TestCase):
         for i in range(5):
             self.assertEqual(tagging.classify(issue(i),{})["outcome"],"rejected")
         self.assertEqual(self.client.calls,1)
-        self.assertEqual(self.client.fatal,"configuration")
+        self.assertEqual(self.client.fatal,"http_403")
+
+    def test_thirteenth_request_rejected(self):
+        self.client.limit=60
+        bad=reply(400)
+        bad.json.return_value={"error":{"status":"INVALID_ARGUMENT","message":"private input"}}
+        self.session.post.side_effect=[reply()]*12+[bad]+[reply()]*7
+        rows=[tagging.classify(issue(n),{}) for n in range(20)]
+        self.assertEqual(rows[12]["reason"],"http_400_INVALID_ARGUMENT")
+        self.assertEqual(self.client.calls,20)
+        self.assertEqual(sum(r["outcome"]=="tagged" for r in rows),19)
+        self.assertIsNone(self.client.fatal)
+
+    def test_persistent_bad_request_stops(self):
+        self.session.post.return_value=reply(400)
+        rows=[tagging.classify(issue(n),{}) for n in range(20)]
+        self.assertEqual(self.client.calls,3)
+        self.assertEqual(self.client.fatal,"http_400")
+        self.assertEqual(rows[-1]["reason"],"circuit_open")
 
     def test_contract(self):
         self.assertEqual(tagging.classify(dict(issue(),title=None),{})["reason"],"contract")
