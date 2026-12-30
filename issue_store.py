@@ -1,5 +1,5 @@
 """BigQuery tables and transactional publication. One serialized workflow writer."""
-from datetime import datetime,timedelta,timezone
+from datetime import datetime
 import io
 import json
 from pathlib import Path
