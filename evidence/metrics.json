@@ -1,0 +1,318 @@
+{
+  "Immediate returns after repeated teams are collapsed": [
+    {
+      "origin": "Group 70",
+      "via": "Group 20",
+      "Returns": 337,
+      "Tickets": 271,
+      "Median hours away": 25.4,
+      "Observed hours away": 41246.0
+    },
+    {
+      "origin": "Group 70",
+      "via": "Group 39",
+      "Returns": 259,
+      "Tickets": 233,
+      "Median hours away": 3.6,
+      "Observed hours away": 3108.0
+    },
+    {
+      "origin": "Group 20",
+      "via": "Group 70",
+      "Returns": 179,
+      "Tickets": 135,
+      "Median hours away": 6.4,
+      "Observed hours away": 4605.0
+    },
+    {
+      "origin": "Group 39",
+      "via": "Group 70",
+      "Returns": 131,
+      "Tickets": 111,
+      "Median hours away": 22.8,
+      "Observed hours away": 6065.0
+    },
+    {
+      "origin": "Group 70",
+      "via": "Group 54",
+      "Returns": 98,
+      "Tickets": 90,
+      "Median hours away": 15.5,
+      "Observed hours away": 2994.0
+    },
+    {
+      "origin": "Group 70",
+      "via": "Group 69",
+      "Returns": 80,
+      "Tickets": 76,
+      "Median hours away": 0.4,
+      "Observed hours away": 947.0
+    },
+    {
+      "origin": "Group 9",
+      "via": "Group 25",
+      "Returns": 62,
+      "Tickets": 51,
+      "Median hours away": 24.2,
+      "Observed hours away": 7731.0
+    },
+    {
+      "origin": "Group 25",
+      "via": "Group 9",
+      "Returns": 55,
+      "Tickets": 37,
+      "Median hours away": 1033.7,
+      "Observed hours away": 65906.0
+    },
+    {
+      "origin": "Group 70",
+      "via": "Group 66",
+      "Returns": 55,
+      "Tickets": 48,
+      "Median hours away": 12.6,
+      "Observed hours away": 2374.0
+    },
+    {
+      "origin": "Group 70",
+      "via": "Group 55",
+      "Returns": 54,
+      "Tickets": 53,
+      "Median hours away": 1.9,
+      "Observed hours away": 642.0
+    }
+  ],
+  "Incident outcomes": [
+    {
+      "Moves (3 = 3+)": 0,
+      "Tickets": 13549,
+      "Miss %": 21.61,
+      "Mean wait h": 42.8
+    },
+    {
+      "Moves (3 = 3+)": 1,
+      "Tickets": 6238,
+      "Miss %": 42.93,
+      "Mean wait h": 58.5
+    },
+    {
+      "Moves (3 = 3+)": 2,
+      "Tickets": 2283,
+      "Miss %": 60.14,
+      "Mean wait h": 131.0
+    },
+    {
+      "Moves (3 = 3+)": 3,
+      "Tickets": 2848,
+      "Miss %": 75.0,
+      "Mean wait h": 127.4
+    }
+  ],
+  "Same initial priority and category": [
+    {
+      "initial_priority": "3 - Moderate",
+      "initial_category": "Category 26",
+      "n0": 1686,
+      "n3": 334,
+      "rate0": 7.8,
+      "rate3": 80.5
+    },
+    {
+      "initial_priority": "3 - Moderate",
+      "initial_category": "Category 42",
+      "n0": 2212,
+      "n3": 285,
+      "rate0": 8.0,
+      "rate3": 66.0
+    },
+    {
+      "initial_priority": "3 - Moderate",
+      "initial_category": "Category 53",
+      "n0": 1377,
+      "n3": 282,
+      "rate0": 22.9,
+      "rate3": 76.6
+    },
+    {
+      "initial_priority": "3 - Moderate",
+      "initial_category": "Category 23",
+      "n0": 125,
+      "n3": 210,
+      "rate0": 64.8,
+      "rate3": 72.4
+    },
+    {
+      "initial_priority": "3 - Moderate",
+      "initial_category": "Category 40",
+      "n0": 112,
+      "n3": 210,
+      "rate0": 30.4,
+      "rate3": 86.2
+    },
+    {
+      "initial_priority": "3 - Moderate",
+      "initial_category": "Category 46",
+      "n0": 1276,
+      "n3": 191,
+      "rate0": 41.1,
+      "rate3": 72.8
+    },
+    {
+      "initial_priority": "3 - Moderate",
+      "initial_category": "Category 32",
+      "n0": 1002,
+      "n3": 134,
+      "rate0": 12.8,
+      "rate3": 73.1
+    },
+    {
+      "initial_priority": "3 - Moderate",
+      "initial_category": "Category 57",
+      "n0": 318,
+      "n3": 121,
+      "rate0": 38.1,
+      "rate3": 63.6
+    }
+  ],
+  "Most frequent observed team changes": [
+    {
+      "previous_team": "Group 20",
+      "team": "Group 70",
+      "changes": 1080,
+      "Median min to next update": 230.0
+    },
+    {
+      "previous_team": "Group 70",
+      "team": "Group 39",
+      "changes": 974,
+      "Median min to next update": 132.0
+    },
+    {
+      "previous_team": "Group 70",
+      "team": "Group 20",
+      "changes": 790,
+      "Median min to next update": 843.5
+    },
+    {
+      "previous_team": "Group 39",
+      "team": "Group 70",
+      "changes": 432,
+      "Median min to next update": 472.0
+    },
+    {
+      "previous_team": "Group 54",
+      "team": "Group 70",
+      "changes": 395,
+      "Median min to next update": 292.0
+    },
+    {
+      "previous_team": "Group 70",
+      "team": "Group 25",
+      "changes": 367,
+      "Median min to next update": 1227.0
+    },
+    {
+      "previous_team": "Group 56",
+      "team": "Group 70",
+      "changes": 260,
+      "Median min to next update": 509.0
+    },
+    {
+      "previous_team": "Group 66",
+      "team": "Group 70",
+      "changes": 245,
+      "Median min to next update": 292.0
+    }
+  ],
+  "Request outcomes": [
+    {
+      "traffic": "replay",
+      "topic": "Azure",
+      "requests": 1069,
+      "failures": 0,
+      "empty_count": 6,
+      "p50": 29.3,
+      "p95": 56.0
+    },
+    {
+      "traffic": "replay",
+      "topic": "M365",
+      "requests": 475,
+      "failures": 0,
+      "empty_count": 5,
+      "p50": 29.3,
+      "p95": 57.3
+    },
+    {
+      "traffic": "replay",
+      "topic": "Other",
+      "requests": 1362,
+      "failures": 0,
+      "empty_count": 21,
+      "p50": 29.2,
+      "p95": 52.5
+    },
+    {
+      "traffic": "replay",
+      "topic": "Unknown",
+      "requests": 94,
+      "failures": 0,
+      "empty_count": 1,
+      "p50": 31.4,
+      "p95": 62.8
+    }
+  ],
+  "Stage costs": [
+    {
+      "traffic": "replay",
+      "kind": "search.ranked",
+      "events": 3000,
+      "mean_ms": 0.34
+    },
+    {
+      "traffic": "replay",
+      "kind": "search.received",
+      "events": 3000,
+      "mean_ms": 0.06
+    },
+    {
+      "traffic": "replay",
+      "kind": "search.retrieved",
+      "events": 3000,
+      "mean_ms": 28.41
+    },
+    {
+      "traffic": "replay",
+      "kind": "search.returned",
+      "events": 3000,
+      "mean_ms": 31.9
+    }
+  ],
+  "Delivery accounting": [
+    {
+      "batch_id": "a3140bc6",
+      "inputs": "153712",
+      "published": "153702",
+      "retries": "0",
+      "superseded": "0",
+      "rejected": "10",
+      "unreadable": "0",
+      "Current": "153702"
+    }
+  ],
+  "Rejected deliveries": [
+    {
+      "reason": "before_open",
+      "deliveries": 5
+    },
+    {
+      "reason": "invalid_state",
+      "deliveries": 5
+    }
+  ],
+  "Late arrivals versus prior snapshot": [
+    {
+      "late_events": 0,
+      "entities": 0
+    }
+  ]
+}

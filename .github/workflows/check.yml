@@ -1,0 +1,32 @@
+name: Verify SupportLens
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v test_streaming test_release test_platform.Contracts.test_correction_and_retries test_platform.Contracts.test_same_generation test_platform.Contracts.test_failure_redaction
+      - run: python -m unittest discover -s cloud -v
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infra init -backend=false && terraform -chdir=infra validate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-source
+          path: |
+            *.py
+            *.html
+            requirements.txt
+            README.md
+            warehouse/models/
+            warehouse/tests/
+            warehouse/*.yml
+            cloud/*.py
+            cloud/*.sh
+            infra/main.tf.json

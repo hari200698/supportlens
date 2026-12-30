@@ -1,0 +1,32 @@
+[
+  {
+    "deliveries": 10000000,
+    "published": 153702,
+    "quarantined": 655,
+    "exact_retries": 9845643,
+    "seconds": 27.704,
+    "deliveries_per_second": 360964,
+    "parent_peak_mib": 173.5,
+    "mart_parity": true
+  },
+  {
+    "deliveries": 10000000,
+    "published": 153702,
+    "quarantined": 655,
+    "exact_retries": 9845643,
+    "seconds": 30.895,
+    "deliveries_per_second": 323682,
+    "parent_peak_mib": 182.3,
+    "mart_parity": true
+  },
+  {
+    "deliveries": 10000000,
+    "published": 153702,
+    "quarantined": 655,
+    "exact_retries": 9845643,
+    "seconds": 21.988,
+    "deliveries_per_second": 454790,
+    "parent_peak_mib": 178.4,
+    "mart_parity": true
+  }
+]

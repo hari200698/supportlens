@@ -1,0 +1,13 @@
+{
+  "uci": {
+    "member": "incident_event_log.csv",
+    "sha256": "6294e29a311647306bfdfc85783f7df66517c197b9cd49aa5ee36ba9c525d1d6",
+    "rows": 141712
+  },
+  "msqa": {
+    "member": "Microsoft-Q-A-MSQA--main/data/msqa-32k.csv",
+    "sha256": "c717816aa3a60b48de9f6ceb79a64b49cdc93a7dbab2622573d416fac79204c5",
+    "rows": 32236,
+    "indexed": 32236
+  }
+}

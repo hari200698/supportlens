@@ -1,0 +1,49 @@
+WARNING:root:apitools not found, and bigquery client libraries are not available despite the import not raising an ImportError.
+test_beam_functions (test_platform.Contracts.test_beam_functions) ... ok
+test_correction_and_retries (test_platform.Contracts.test_correction_and_retries) ... ok
+test_failure_redaction (test_platform.Contracts.test_failure_redaction) ... ok
+test_holdout_feedback (test_platform.Contracts.test_holdout_feedback) ... ok
+test_index (test_platform.Contracts.test_index) ... ok
+test_log_outage (test_platform.Contracts.test_log_outage) ... Telemetry unavailable
+ok
+test_same_generation (test_platform.Contracts.test_same_generation) ... ok
+test_traces (test_platform.Contracts.test_traces) ... ok
+test_unknown_source (test_platform.Contracts.test_unknown_source) ... ok
+[0m15:35:30  Running with dbt=1.12.8
+[0m15:35:30  Registered adapter: duckdb=1.12.0
+[0m15:35:31  Unable to do partial parsing because profile has changed
+[0m15:35:32  Found 6 models, 2 data tests, 530 macros
+[0m15:35:32
+[0m15:35:32  Concurrency: 2 threads (target='local')
+[0m15:35:32
+[0m15:35:32  1 of 8 START sql table model main.requests ..................................... [RUN]
+[0m15:35:32  2 of 8 START sql incremental model main.transitions ............................ [RUN]
+[0m15:35:32  2 of 8 OK created sql incremental model main.transitions ....................... [[32mOK 6[0m in 0.13s]
+[0m15:35:32  1 of 8 OK created sql table model main.requests ................................ [[32mOK 0[0m in 0.14s]
+[0m15:35:32  3 of 8 START sql incremental model main.cases .................................. [RUN]
+[0m15:35:32  4 of 8 START sql table model main.handoffs ..................................... [RUN]
+[0m15:35:32  3 of 8 OK created sql incremental model main.cases ............................. [[32mOK 1[0m in 0.03s]
+[0m15:35:32  5 of 8 START sql table model main.loops ........................................ [RUN]
+[0m15:35:32  4 of 8 OK created sql table model main.handoffs ................................ [[32mOK 2[0m in 0.04s]
+[0m15:35:32  6 of 8 START sql table model main.topic_daily .................................. [RUN]
+[0m15:35:32  5 of 8 OK created sql table model main.loops ................................... [[32mOK 1[0m in 0.04s]
+[0m15:35:32  6 of 8 OK created sql table model main.topic_daily ............................. [[32mOK 0[0m in 0.04s]
+[0m15:35:32  7 of 8 START test balance ...................................................... [RUN]
+[0m15:35:32  8 of 8 START test loop_integrity ............................................... [RUN]
+[0m15:35:32  8 of 8 PASS loop_integrity ..................................................... [[32mPASS[0m in 0.03s]
+[0m15:35:32  7 of 8 PASS balance ............................................................ [[32mPASS[0m in 0.03s]
+[0m15:35:32
+[0m15:35:32  Finished running 2 incremental models, 4 table models, 2 data tests in 0 hours 0 minutes and 0.43 seconds (0.43s).
+[0m15:35:32
+[0m15:35:32  [32mCompleted successfully[0m
+[0m15:35:32
+[0m15:35:32  Done. PASS=8 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=8
+Verified 3000 held out, 29236 indexed
+{'lines': 8, 'published': 6, 'duplicates': 1, 'superseded': 0, 'quarantine': 0, 'unreadable': 1, 'prior_replaced': 0, 'current': 6, 'affected': 1, 'late': 0}
+test_release_and_failed_build (test_release.Release.test_release_and_failed_build) ... ok
+test_retries_watermark_and_expiry (test_streaming.Streaming.test_retries_watermark_and_expiry) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 6.512s
+
+OK

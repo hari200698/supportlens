@@ -1,0 +1,6 @@
+name: supportlens
+version: '2.0'
+profile: supportlens
+models:
+  supportlens:
+    +materialized: table

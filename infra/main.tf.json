@@ -1,0 +1,104 @@
+{
+  "terraform": {
+    "required_version": ">= 1.6",
+    "required_providers": {
+      "google": {
+        "source": "hashicorp/google",
+        "version": "~> 6.0"
+      }
+    }
+  },
+  "variable": {
+    "project": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "validation": {
+        "condition": "${can(regex(\"^sl[a-z0-9]{10}$\",var.name))}",
+        "error_message": "Use sl followed by ten lowercase letters or digits."
+      }
+    }
+  },
+  "provider": {
+    "google": {
+      "project": "${var.project}",
+      "region": "us-central1"
+    }
+  },
+  "resource": {
+    "google_service_account": {
+      "worker": {
+        "account_id": "${var.name}"
+      }
+    },
+    "google_project_iam_member": {
+      "worker": {
+        "role": "roles/dataflow.worker",
+        "member": "serviceAccount:${google_service_account.worker.email}",
+        "project": "${var.project}"
+      }
+    },
+    "google_storage_bucket": {
+      "worker": {
+        "name": "${var.project}-${var.name}",
+        "location": "us-central1",
+        "uniform_bucket_level_access": true,
+        "public_access_prevention": "enforced",
+        "soft_delete_policy": [
+          {
+            "retention_duration_seconds": 0
+          }
+        ]
+      }
+    },
+    "google_storage_bucket_iam_member": {
+      "worker": {
+        "role": "roles/storage.objectAdmin",
+        "member": "serviceAccount:${google_service_account.worker.email}",
+        "bucket": "${google_storage_bucket.worker.name}"
+      }
+    },
+    "google_pubsub_topic": {
+      "worker": {
+        "name": "${var.name}"
+      }
+    },
+    "google_pubsub_subscription": {
+      "worker": {
+        "name": "${var.name}",
+        "topic": "${google_pubsub_topic.worker.id}",
+        "message_retention_duration": "3600s"
+      }
+    },
+    "google_pubsub_subscription_iam_member": {
+      "worker": {
+        "role": "roles/pubsub.subscriber",
+        "member": "serviceAccount:${google_service_account.worker.email}",
+        "subscription": "${google_pubsub_subscription.worker.name}"
+      }
+    },
+    "google_bigquery_dataset": {
+      "worker": {
+        "dataset_id": "${var.name}",
+        "location": "us-central1",
+        "default_table_expiration_ms": 86400000
+      }
+    },
+    "google_bigquery_dataset_iam_member": {
+      "worker": {
+        "role": "roles/bigquery.dataEditor",
+        "member": "serviceAccount:${google_service_account.worker.email}",
+        "dataset_id": "${google_bigquery_dataset.worker.dataset_id}"
+      }
+    },
+    "google_bigquery_table": {
+      "worker": {
+        "dataset_id": "${google_bigquery_dataset.worker.dataset_id}",
+        "table_id": "events",
+        "deletion_protection": false,
+        "schema": "[{\"name\":\"src\",\"type\":\"STRING\",\"mode\":\"NULLABLE\"},{\"name\":\"event_key\",\"type\":\"STRING\",\"mode\":\"NULLABLE\"},{\"name\":\"outcome\",\"type\":\"STRING\",\"mode\":\"NULLABLE\"},{\"name\":\"fingerprint\",\"type\":\"STRING\",\"mode\":\"NULLABLE\"}]"
+      }
+    }
+  }
+}

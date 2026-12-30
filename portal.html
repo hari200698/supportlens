@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SupportLens | Knowledge search</title>
+<style>body{font:17px/1.55 system-ui;margin:6vh auto;max-width:850px;padding:20px;background:#f3f6f9;color:#16344a}input,button{font:inherit;border:1px solid #adc4cd;border-radius:8px;padding:12px}input{flex:1;min-width:0}form{display:flex;gap:8px}button{background:#06665e;color:white;cursor:pointer}article{padding:22px;margin:15px 0;background:white;border-left:4px solid #0d887b;overflow-wrap:anywhere}p{white-space:pre-wrap}a{color:#06665e}</style>
+<small>SUPPORTLENS &nbsp; / &nbsp; MICROSOFT Q&A</small><h1>Search accepted answers</h1>
+<form><input aria-label="Technical question" maxlength=300 required placeholder="Try Outlook shared mailbox"><button>Search</button></form>
+<p id="statusLine">Local search. Historical community answers may be outdated. Verify before applying changes.</p>
+<section id="cards"></section>
+<div id="feedback" hidden><button value="helpful">Helpful</button> <button value="unhelpful">Unhelpful</button> <button value="escalate">Need more help</button></div>
+<script>
+let request;
+const post=async data=>{let r=await fetch('/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error();return r.json()};
+document.querySelector('form').onsubmit=async e=>{
+e.preventDefault();cards.replaceChildren();feedback.hidden=true;
+try{let d=await post({query:document.querySelector('input').value});request=d.request;
+statusLine.textContent=d.results.length+' matches · '+d.ms+' ms · Historical answers, verify before use.';
+for(let r of d.results){let a=document.createElement('article');
+for(let [tag,value] of [['h3',r.title],['p',r.answer],['a','Microsoft Q&A · '+r.qid]]){
+let t=document.createElement(tag);t.textContent=value;if(tag==='a'&&r.url){t.href=r.url;t.target='_blank';t.rel='noopener noreferrer'}a.append(t)}cards.append(a)}
+feedback.hidden=false}catch{statusLine.textContent='Unable to search. Please try again.'}};
+feedback.onclick=async e=>{if(!e.target.value)return;await post({request,kind:e.target.value});feedback.hidden=true;statusLine.textContent='Feedback recorded locally. No ticket sent.'};
+</script>

@@ -1,0 +1,13 @@
+{
+  "source": "Transcribed subset of user-provided Cloud Shell receipt and cleanup screenshot, 2026-12-30",
+  "requested_workers": 2,
+  "rows": 25017,
+  "distinct": 24917,
+  "missing": 0,
+  "extra": 0,
+  "verified": true,
+  "terminal": "JOB_STATE_DRAINED",
+  "remaining": {"sa": false, "role": false, "bucket": false, "topic": false, "sub": false, "dataset": false},
+  "observed_worker_count": null,
+  "gross_cost_usd": null
+}

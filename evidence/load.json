@@ -1,0 +1,8 @@
+{
+  "seconds": 114.10541199997533,
+  "errors": 0,
+  "requests": 3000,
+  "concurrency": 1,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel"
+}

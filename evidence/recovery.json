@@ -1,0 +1,20 @@
+{
+  "process_exit": 71,
+  "pointer_preserved": true,
+  "affected_tickets": 1,
+  "delta_seconds": 8.886537300015334,
+  "full_seconds": 14.907279899984132,
+  "exact_match": true,
+  "delta": {
+    "lines": 123,
+    "published": 2,
+    "duplicates": 121,
+    "superseded": 0,
+    "quarantine": 0,
+    "unreadable": 0,
+    "prior_replaced": 1,
+    "current": 153703,
+    "affected": 1,
+    "late": 1
+  }
+}

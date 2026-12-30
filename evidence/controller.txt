@@ -1,0 +1,25 @@
+test_ambiguous (test_monitor.Monitor.test_ambiguous) ... ok
+Shutdown 123 JOB_STATE_RUNNING
+Shutdown 123 JOB_STATE_DRAINING
+Shutdown 123 JOB_STATE_DRAINED
+test_graceful_drain (test_monitor.Monitor.test_graceful_drain) ... ok
+Shutdown 123 JOB_STATE_DRAINED
+test_id_from_runner (test_monitor.Monitor.test_id_from_runner) ... ok
+test_missing_list_state (test_monitor.Monitor.test_missing_list_state) ... ok
+test_multiplicity (test_monitor.Monitor.test_multiplicity) ... ok
+Shutdown None UNCONFIRMED
+Shutdown None UNCONFIRMED
+test_no_false_success (test_monitor.Monitor.test_no_false_success) ... ok
+test_stale_watchdog (test_monitor.Monitor.test_stale_watchdog) ... ok
+Shutdown 123 UNCONFIRMED
+Retrying shutdown: Command 'cancel' returned non-zero exit status 1.
+Shutdown 123 JOB_STATE_RUNNING
+Shutdown 123 JOB_STATE_CANCELLED
+test_startup_cancel_refused (test_monitor.Monitor.test_startup_cancel_refused) ... ok
+test_watchdog (test_monitor.Monitor.test_watchdog) ... ok
+test_wrong_job (test_monitor.Monitor.test_wrong_job) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.027s
+
+OK

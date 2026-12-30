@@ -1,0 +1,35 @@
+[
+  {
+    "deliveries": 10000000,
+    "identities": 153702,
+    "retries": 9846298,
+    "elapsed_s": 7.218,
+    "rows_s": 1385516,
+    "peak_working_set_mib": 1529.1,
+    "duckdb": "1.5.6",
+    "threads": 3,
+    "cpu": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel"
+  },
+  {
+    "deliveries": 10000000,
+    "identities": 153702,
+    "retries": 9846298,
+    "elapsed_s": 5.747,
+    "rows_s": 1739983,
+    "peak_working_set_mib": 1559.0,
+    "duckdb": "1.5.6",
+    "threads": 3,
+    "cpu": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel"
+  },
+  {
+    "deliveries": 10000000,
+    "identities": 153702,
+    "retries": 9846298,
+    "elapsed_s": 6.364,
+    "rows_s": 1571243,
+    "peak_working_set_mib": 1561.2,
+    "duckdb": "1.5.6",
+    "threads": 3,
+    "cpu": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel"
+  }
+]

@@ -1,0 +1,7 @@
+supportlens:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('LENS_DB') }}"
+      threads: 2

@@ -1,0 +1,11 @@
+# Managed pilot controller update
+
+The latest managed reconciliation is documented in ../evidence/managed.json. The tests in test_monitor.py use simulated job states. The original trial drained on 2026-12-30 at 04:06:12 UTC. Its verified snapshot contained 25,017 deliveries, 24,917 distinct rows and exactly 100 intentional retries. All temporary trial resources were removed.
+
+The launcher persists the submitted ID. A missing ID triggers a lookup by exact name and region. A missing list state is harmless because status comes from describe. Unconfirmed termination blocks resource deletion. Normal completion requests a drain. Startup refusals are retried. Cancellation follows a failed drain request after the grace window. A job already draining is polled, never assumed stopped.
+
+The independent local process checks a 20-minute deadline from submission preparation. It can request shutdown after a controller crash but shares the Cloud Shell VM and credentials. VM loss, revoked credentials or service outages can defeat both processes. This is not a billing cap. Inspect the regional console if termination remains uncertain.
+
+Run the offline checks from cloud with python -m unittest -v. From the SupportLensV2 root, python cloud/package_run.py builds the private transfer bundle in ../work (create that directory first). It requires the original local real/ data. Do not distribute the bundle. For a future authorized run, extract into a fresh Cloud Shell directory with Python 3.12, apache-beam[gcp]==2.78.0, setuptools, wheel and build. Export SUPPORTLENS_PROJECT and SUPPORTLENS_NUMBER for the same dedicated project before running bash trial.sh. Keep the same variables for cleanup. Only python control.py --launch provisions resources. Never reuse an old state file for a new launch.
+
+Run python control.py --cleanup from the same trial directory to recover an interrupted trial. Preserve the state, expected.json and job ID. Successful final comparison writes verified-<name>.json and <name>.receipt.json before teardown. Incomplete results retain the dataset for investigation with the existing 24-hour table expiry. Check the cleanup log for unresolved actions. The original Cloud Shell copy has not been replaced.
