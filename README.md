@@ -11,6 +11,10 @@
 | Did a correction and a late event survive a crash? | [Incremental and full builds matched](evidence/recovery.json) |
 | Did the managed pipeline preserve deliberate retries? | [25,017 deliveries and zero discrepancies](evidence/managed.json) |
 
+## GitHub issue classification pilot
+
+The [issue pipeline](ISSUES.md) tracks changes in apache/beam, removes issue-form hints, classifies issues through Vertex AI and reconciles a BigQuery merge. The daily workflow is opt-in. The [local contract test](evidence/issue_contract.json) used 100 public records, filtered 86 pull requests and reused all 14 cached issue predictions on replay. The test used a model stub. Live model agreement and cloud execution remain unverified.
+
 ## Architecture
 
 ~~~mermaid

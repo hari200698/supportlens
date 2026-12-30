@@ -67,6 +67,31 @@ class Store:
                     VALUES(@run,@started,'reserved',@n,@limit)""",run=run,started=started,n=n,limit=limit)
         return limit
 
+    def smoke_passed(self):
+        return self.query("SELECT COUNT(*) AS n FROM issue_runs WHERE status='smoke_passed'")[0]["n"]>0
+
+    def smoke(self,run,counts,client,ok):
+        self.query("""UPDATE issue_runs SET status=@status,finished_at=CURRENT_TIMESTAMP(),
+                   tagged=@tagged,reused=@reused,rejected=@rejected,calls=@calls,
+                   input_tokens=@inputs,output_tokens=@outputs,metered_calls=@metered,
+                   estimated_usd=(@inputs*0.30+@outputs*2.50)/1000000 WHERE run_id=@run""",
+                   run=run,status="smoke_passed" if ok else "smoke_failed",calls=client.calls,
+                   inputs=client.inputs,outputs=client.outputs,metered=client.metered,**counts)
+
+    def replay(self):
+        merge=Path("issues_merge.sql").read_text().split("IF @ok THEN")[1].split("IF @initial THEN")[0]
+        merge=merge.replace("STAGE","replay_input").replace("@run","incoming.run_id")
+        self.query("""CREATE TEMP TABLE replay_input AS SELECT *, 'reused' AS outcome FROM issues;
+            ASSERT (SELECT COUNT(*)>0 AND COUNT(*)=COUNT(DISTINCT number) FROM replay_input);
+            BEGIN TRANSACTION;
+            """+merge+merge+"""
+            ASSERT (SELECT COUNT(*) FROM issues)=(SELECT COUNT(*) FROM replay_input);
+            ASSERT NOT EXISTS(SELECT 1 FROM issues a FULL JOIN replay_input b USING(number)
+                WHERE a.number IS NULL OR b.number IS NULL OR a.content_hash!=b.content_hash
+                OR a.problem_type!=b.problem_type OR a.run_id!=b.run_id);
+            ROLLBACK TRANSACTION;""")
+        print("Repeated merge verified and rolled back")
+
     def finish(self,run,rows,counts,client,ok,initial):
         stage="stage_"+run
         self.query(f"""CREATE TABLE {stage} ({FIELDS}, outcome STRING,reason STRING,attempts INT64)

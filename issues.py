@@ -22,7 +22,7 @@ def eligible(item):
             and not user.get("login","").lower().endswith("[bot]"))
 
 
-def fetch(since,retry,get=None):
+def fetch(since,retry,get=None,target=500):
     if get is None:
         session=requests.Session()
         session.headers.update(Authorization="Bearer "+os.environ["GITHUB_TOKEN"],
@@ -37,7 +37,7 @@ def fetch(since,retry,get=None):
     if since:
         params["since"]=(since-timedelta(hours=1)).isoformat()
     items={}
-    for page in range(1,51):
+    for page in range(1,101):
         batch=get(URL,dict(params,page=page))
         for item in batch:
             if eligible(item):
@@ -45,13 +45,13 @@ def fetch(since,retry,get=None):
                 if type(n)!=int or n<1:
                     raise ValueError("invalid issue ID")
                 items.setdefault(n,item)
-                if not since and len(items)==500:
+                if not since and len(items)==target:
                     break
-        if len(batch)<100 or (not since and len(items)==500):
+        if len(batch)<100 or (not since and len(items)==target):
             break
     else:
         raise RuntimeError("pagination ceiling; checkpoint unchanged")
-    if not since and len(items)!=500:
+    if not since and len(items)!=target:
         raise RuntimeError("incomplete initial cohort")
     for n in sorted(set(retry)-items.keys()):
         item=get(f"{URL}/{n}",{})
@@ -85,22 +85,46 @@ def reconcile(items,rows):
     return counts
 
 
+def publishable(fetched,rejected,fatal):
+    return not fatal and rejected*10<=fetched
+
+
 def main():
     from issue_store import Store
     from evaluate import report
+    mode=os.environ.get("ISSUE_MODE","smoke")
+    if mode not in {"smoke","publish","daily","replay"}:
+        raise ValueError("unknown mode")
     store=Store(os.environ["GCP_PROJECT"])
+    if mode=="daily" and store.query("SELECT COUNT(*) AS n FROM issue_runs")[0]["n"]>=8:
+        print("Pilot ended. No further model calls.")
+        return
+    if mode=="replay":
+        store.replay()
+        report(store)
+        return
     started=datetime.now(timezone.utc)
     run=uuid.uuid4().hex
     since,retry=store.checkpoint()
-    items=fetch(since,retry)
+    if mode=="daily" and not since:
+        raise RuntimeError("publish the initial cohort manually first")
+    if mode=="smoke":
+        since,retry=None,[]
+    elif not since and not store.smoke_passed():
+        raise RuntimeError("first run the 20-issue smoke test")
+    items=fetch(since,retry,target=20 if mode=="smoke" else 500)
     old=store.cache(list(items))
     limit=store.reserve(run,started,len(items),since is None)
     client=tagging.CLIENT=tagging.Predictor(store.project,limit)
     rows=transform(items,old)
     counts=reconcile(items,rows)
-    ok=not client.fatal and counts["rejected"]*10<=len(items)
-    if not since and len(items)!=500:
-        ok=False
+    ok=publishable(len(items),counts["rejected"],client.fatal)
+    if mode=="smoke":
+        store.smoke(run,counts,client,ok)
+        print(dict(mode=mode,ok=ok,calls=client.calls,**counts))
+        if not ok:
+            raise RuntimeError(client.fatal or "smoke rejection rate")
+        return
     store.finish(run,rows,counts,client,ok,since is None)
     print(dict(run=run,fetched=len(items),calls=client.calls,status="success" if ok else "failed",**counts))
     if not ok:

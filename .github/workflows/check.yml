@@ -13,6 +13,9 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest -v test_streaming test_release test_platform.Contracts.test_correction_and_retries test_platform.Contracts.test_same_generation test_platform.Contracts.test_failure_redaction
+      - run: python -m unittest -v test_issues
+      - run: python -m pip install --dry-run --ignore-installed -r requirements-issues.txt
+      - run: bash -n cloud/issue_setup.sh
       - run: python -m unittest discover -s cloud -v
       - uses: hashicorp/setup-terraform@v3
       - run: terraform -chdir=infra init -backend=false && terraform -chdir=infra validate
@@ -23,6 +26,9 @@ jobs:
             *.py
             *.html
             requirements.txt
+            requirements-issues.txt
+            issues_merge.sql
+            ISSUES.md
             README.md
             warehouse/models/
             warehouse/tests/

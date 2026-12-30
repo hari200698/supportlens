@@ -4,7 +4,7 @@ INSERT INTO issue_rejects (run_id,number,reason,attempts)
 SELECT @run,number,reason,attempts FROM STAGE WHERE outcome='rejected';
 
 IF @ok THEN
-  MERGE issues AS target
+  MERGE INTO issues AS target
   USING (SELECT * FROM STAGE WHERE outcome IN ('tagged','reused')) AS incoming
   ON target.number=incoming.number
   WHEN MATCHED AND incoming.updated_at>=target.updated_at THEN UPDATE SET

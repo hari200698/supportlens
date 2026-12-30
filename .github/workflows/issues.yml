@@ -1,0 +1,56 @@
+name: Tag Beam issues
+on:
+  schedule:
+    - cron: '17 13 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: "Smoke tests 20 issues. Publish loads the cohort or a delta."
+        options: [smoke, publish, replay]
+        default: smoke
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: supportlens-issues
+  cancel-in-progress: false
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ISSUES_DAILY == 'enabled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-issues.txt
+      - run: python -m unittest -v test_issues
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.SL_PROJECT }}
+          workload_identity_provider: projects/${{ vars.SL_NUMBER }}/locations/global/workloadIdentityPools/sl-issues/providers/actions
+          service_account: sl-issues@${{ vars.SL_PROJECT }}.iam.gserviceaccount.com
+      - name: Run metered issue job
+        run: python -u issues.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GCP_PROJECT: ${{ vars.SL_PROJECT }}
+          ISSUE_MODE: ${{ inputs.mode || 'daily' }}
+      - name: Show operations report
+        if: always()
+        run: |
+          if test -f evidence/issue_operations.md; then cat evidence/issue_operations.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue-metrics
+          path: |
+            evidence/tagging.json
+            evidence/issue_runs.json
+            evidence/issue_operations.md
+          if-no-files-found: ignore
+          retention-days: 14

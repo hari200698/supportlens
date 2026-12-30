@@ -24,3 +24,7 @@ verified-*.json
 *.pem
 *.key
 .terraform.lock.hcl
+gha-creds-*.json
+evidence/tagging.json
+evidence/issue_operations.md
+evidence/issue_runs.json

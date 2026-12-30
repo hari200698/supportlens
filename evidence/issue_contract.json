@@ -1,0 +1,13 @@
+{
+  "source": "One locally downloaded apache/beam API page",
+  "mode": "mock predictions, no model accuracy inferred",
+  "records": 100,
+  "pull_requests": 86,
+  "eligible": 14,
+  "reporter_type_present": 11,
+  "replay": {
+    "tagged": 0,
+    "reused": 14,
+    "rejected": 0
+  }
+}

@@ -43,8 +43,9 @@ def prepare(issue):
         raise ValueError("metadata")
     prefix = PREFIX.match(title)
     truth = re.sub(r"[\s-]+","_",prefix[1].strip().lower()) if prefix else ""
-    if truth in TYPES:
+    if truth in TYPES or truth in ("bug/security","feature","new_feature","flaky_test"):
         title = title[prefix.end():]
+    body = re.sub(r"(?m)^#{2,6}\s+[^\n]*$", "", body)
     cleaned = []
     for part in (title,body):
         part = re.sub(r"<!--.*?-->", "", part, flags=re.S)

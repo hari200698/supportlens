@@ -93,6 +93,34 @@ class Issues(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 allowance(False,100,used,runs)
 
+    def test_gate(self):
+        self.assertTrue(issues.publishable(500,50,None))
+        self.assertFalse(issues.publishable(500,51,None))
+        self.assertFalse(issues.publishable(500,1,"configuration"))
+
+    def test_headings_do_not_reveal_form(self):
+        _,text=tagging.prepare(dict(issue(),body="### What happened?\nCrash\n### Issue Components\n- [X] Java"))
+        self.assertEqual(json.loads(text)["body"],"Crash")
+
+    def test_merge(self):
+        from pathlib import Path
+        try:
+            import duckdb
+        except ImportError:
+            self.skipTest("DuckDB is installed in the verification workflow")
+        from issue_store import FIELDS
+        sql=Path("issues_merge.sql").read_text().split("IF @ok THEN")[1].split("IF @initial THEN")[0]
+        ddl=FIELDS.replace("ARRAY<STRING>","VARCHAR[]").replace("INT64","BIGINT")
+        with duckdb.connect() as db:
+            db.execute(f"create table issues ({ddl},run_id varchar)")
+            db.execute(f"create table STAGE ({ddl},outcome varchar)")
+            db.execute("insert into STAGE(number,updated_at,title,outcome) values (1,'2026-01-02','correct','tagged'),(2,'2026-01-01','bad','rejected')")
+            for _ in range(2):
+                db.execute(sql.replace("@run","'first'"))
+            db.execute("update STAGE set updated_at='2026-01-01',title='stale'")
+            db.execute(sql.replace("@run","'second'"))
+            self.assertEqual(db.execute("select number,title,run_id from issues").fetchall(),[(1,"correct","first")])
+
     def test_score(self):
         rows=[dict(number=n,reporter_type="bug",problem_type="bug",components=["python"],
                    labels=["sdk-py"],model="fake",prompt_version="test",outcome="tagged") for n in range(500)]
